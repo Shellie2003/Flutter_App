@@ -31,7 +31,7 @@ class DataService {
           .toList();
     } catch (e) {
       print('Error getting students: $e');
-      return [];
+      rethrow;
     }
   }
   
@@ -95,7 +95,7 @@ class DataService {
           .toList();
     } catch (e) {
       print('Error getting teachers: $e');
-      return [];
+      rethrow;
     }
   }
   
@@ -159,7 +159,7 @@ class DataService {
           .toList();
     } catch (e) {
       print('Error getting courses: $e');
-      return [];
+      rethrow;
     }
   }
   

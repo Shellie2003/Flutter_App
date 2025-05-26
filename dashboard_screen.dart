@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 
 import '../services/data_service.dart';
 import '../theme/app_theme.dart';
+import 'lib/generated/l10n.dart'; // Corrected import path
+import 'lib/providers/locale_provider.dart'; // Added LocaleProvider import
 import '../models/student.dart';
 import '../models/teacher.dart';
 import '../models/course.dart';
@@ -97,22 +99,22 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
               duration: const Duration(milliseconds: 400),
               tabBackgroundColor: AppTheme.primaryColor,
               color: Theme.of(context).textTheme.bodyMedium!.color,
-              tabs: const [
+              tabs: [ // Removed const
                 GButton(
                   icon: Icons.dashboard_rounded,
-                  text: 'Dashboard',
+                  text: AppLocalizations.of(context)!.dashboardScreenTitle,
                 ),
                 GButton(
                   icon: Icons.school_rounded,
-                  text: 'Students',
+                  text: AppLocalizations.of(context)!.studentsScreenTitle,
                 ),
                 GButton(
                   icon: Icons.person_rounded,
-                  text: 'Teachers',
+                  text: AppLocalizations.of(context)!.teachersScreenTitle,
                 ),
                 GButton(
                   icon: Icons.book_rounded,
-                  text: 'Courses',
+                  text: AppLocalizations.of(context)!.coursesScreenTitle,
                 ),
               ],
               selectedIndex: _selectedIndex,
@@ -205,35 +207,60 @@ class _DashboardContentState extends State<DashboardContent> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start, // Align items to the top
                           children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              child: const Icon(
-                                Icons.local_florist,
-                                color: AppTheme.primaryColor,
-                                size: 30,
+                            Expanded(
+                              child: Row( // Original content
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(15),
+                                    ),
+                                    child: const Icon(
+                                      Icons.local_florist,
+                                      color: AppTheme.primaryColor,
+                                      size: 30,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 15),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        AppLocalizations.of(context)!.schoolName,
+                                        style: theme.textTheme.headlineSmall?.copyWith(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      Text(
+                                        AppLocalizations.of(context)!.schoolManagementSystem,
+                                        style: theme.textTheme.bodyMedium?.copyWith(
+                                          color: Colors.white.withOpacity(0.8),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(width: 15),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'La Pépinière',
-                                  style: theme.textTheme.headlineSmall?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                            // Add PopupMenuButton for language selection
+                            PopupMenuButton<Locale>(
+                              icon: const Icon(Icons.language, color: Colors.white),
+                              tooltip: "Select Language", // Consider localizing this tooltip later
+                              onSelected: (Locale newLocale) {
+                                Provider.of<LocaleProvider>(context, listen: false).setLocale(newLocale);
+                              },
+                              itemBuilder: (BuildContext context) => <PopupMenuEntry<Locale>>[
+                                const PopupMenuItem<Locale>(
+                                  value: Locale('en'),
+                                  child: Text('English'), // Consider localizing 'English' and 'French' text later
                                 ),
-                                Text(
-                                  'School Management System',
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: Colors.white.withOpacity(0.8),
-                                  ),
+                                const PopupMenuItem<Locale>(
+                                  value: Locale('fr'),
+                                  child: Text('Français'),
                                 ),
                               ],
                             ),
@@ -241,7 +268,7 @@ class _DashboardContentState extends State<DashboardContent> {
                         ),
                         const SizedBox(height: 30),
                         Text(
-                          'Welcome back, Admin!',
+                          AppLocalizations.of(context)!.welcomeBackAdmin,
                           style: theme.textTheme.titleLarge?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -268,7 +295,7 @@ class _DashboardContentState extends State<DashboardContent> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Quick Statistics',
+                      AppLocalizations.of(context)!.quickStatisticsTitle,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -279,7 +306,7 @@ class _DashboardContentState extends State<DashboardContent> {
                         // Students Card
                         Expanded(
                           child: _buildStatCard(
-                            title: 'Students',
+                            title: AppLocalizations.of(context)!.studentsScreenTitle, // Localized
                             count: _studentCount,
                             icon: Icons.school_rounded,
                             color: AppTheme.primaryColor,
@@ -289,7 +316,7 @@ class _DashboardContentState extends State<DashboardContent> {
                         // Teachers Card
                         Expanded(
                           child: _buildStatCard(
-                            title: 'Teachers',
+                            title: AppLocalizations.of(context)!.teachersScreenTitle, // Localized
                             count: _teacherCount,
                             icon: Icons.person_rounded,
                             color: AppTheme.secondaryColor,
@@ -303,7 +330,7 @@ class _DashboardContentState extends State<DashboardContent> {
                         // Courses Card
                         Expanded(
                           child: _buildStatCard(
-                            title: 'Courses',
+                            title: AppLocalizations.of(context)!.coursesScreenTitle, // Localized
                             count: _courseCount,
                             icon: Icons.book_rounded,
                             color: AppTheme.accentColor,
@@ -313,7 +340,7 @@ class _DashboardContentState extends State<DashboardContent> {
                         // Attendance Card
                         Expanded(
                           child: _buildStatCard(
-                            title: 'Attendance',
+                            title: 'Attendance', // Not in ARB, kept as is
                             count: 92,
                             suffix: '%',
                             icon: Icons.event_available_rounded,
@@ -338,7 +365,7 @@ class _DashboardContentState extends State<DashboardContent> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Monthly Attendance',
+                          AppLocalizations.of(context)!.monthlyAttendanceTitle,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -440,7 +467,7 @@ class _DashboardContentState extends State<DashboardContent> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Recent Activity',
+                      AppLocalizations.of(context)!.recentActivityTitle,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),

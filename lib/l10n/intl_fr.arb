@@ -1,0 +1,14 @@
+{
+  "@@locale": "fr",
+  "dashboardScreenTitle": "Tableau de bord",
+  "studentsScreenTitle": "Élèves",
+  "teachersScreenTitle": "Professeurs",
+  "coursesScreenTitle": "Cours",
+  "schoolName": "La Pépinière",
+  "schoolManagementSystem": "Système de gestion scolaire",
+  "welcomeBackAdmin": "Bon retour, Admin !",
+  "quickStatisticsTitle": "Statistiques rapides",
+  "monthlyAttendanceTitle": "Fréquentation mensuelle",
+  "recentActivityTitle": "Activité récente",
+  "admin": "Admin"
+}
