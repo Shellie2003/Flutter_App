@@ -372,31 +372,34 @@ class _StudentScreenState extends State<StudentScreen> with SingleTickerProvider
                 child: Row(
                   children: [
                     // Student image
-                    Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: student.profileImageUrl != null
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Image.network(
-                                student.profileImageUrl!,
-                                fit: BoxFit.cover,
-                              ),
-                            )
-                          : Center(
-                              child: Text(
-                                student.firstName[0] + student.lastName[0],
-                                style: TextStyle(
-                                  color: AppTheme.primaryColor,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
+                    Hero(
+                      tag: 'student-image-${student.id}',
+                      child: Container(
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: student.profileImageUrl != null
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.network(
+                                  student.profileImageUrl!,
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                            : Center(
+                                child: Text(
+                                  student.firstName[0] + student.lastName[0],
+                                  style: TextStyle(
+                                    color: AppTheme.primaryColor,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
-                            ),
+                      ),
                     ),
                     const SizedBox(width: 16),
                     
@@ -428,6 +431,7 @@ class _StudentScreenState extends State<StudentScreen> with SingleTickerProvider
                     // Action buttons
                     PopupMenuButton<String>(
                       icon: const Icon(Icons.more_vert),
+                      tooltip: 'More options',
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       onSelected: (value) {
                         switch (value) {
@@ -523,6 +527,7 @@ class StudentDetailsBottomSheet extends StatelessWidget {
               ),
               IconButton(
                 onPressed: () => Navigator.pop(context),
+                tooltip: 'Close',
                 icon: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
@@ -540,31 +545,34 @@ class StudentDetailsBottomSheet extends StatelessWidget {
           Row(
             children: [
               // Student image
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: student.profileImageUrl != null
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: Image.network(
-                          student.profileImageUrl!,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    : Center(
-                        child: Text(
-                          student.firstName[0] + student.lastName[0],
-                          style: TextStyle(
-                            color: AppTheme.primaryColor,
-                            fontSize: 32,
-                            fontWeight: FontWeight.bold,
+              Hero(
+                tag: 'student-image-${student.id}',
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: student.profileImageUrl != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.network(
+                            student.profileImageUrl!,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      : Center(
+                          child: Text(
+                            student.firstName[0] + student.lastName[0],
+                            style: TextStyle(
+                              color: AppTheme.primaryColor,
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                      ),
+                ),
               ),
               const SizedBox(width: 16),
               
@@ -860,6 +868,7 @@ class _AddEditStudentDialogState extends State<AddEditStudentDialog> {
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(context),
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close),
                       splashRadius: 24,
                     ),
@@ -884,6 +893,8 @@ class _AddEditStudentDialogState extends State<AddEditStudentDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _firstNameController,
+                        autofocus: true,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'First Name',
                           prefixIcon: Icon(Icons.person_outline),
@@ -900,6 +911,7 @@ class _AddEditStudentDialogState extends State<AddEditStudentDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _lastNameController,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Last Name',
                           prefixIcon: Icon(Icons.person_outline),
@@ -962,6 +974,8 @@ class _AddEditStudentDialogState extends State<AddEditStudentDialog> {
                 // Address
                 TextFormField(
                   controller: _addressController,
+                  keyboardType: TextInputType.streetAddress,
+                  textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'Address',
                     prefixIcon: Icon(Icons.home_outlined),
@@ -993,6 +1007,8 @@ class _AddEditStudentDialogState extends State<AddEditStudentDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Phone',
                           prefixIcon: Icon(Icons.phone_outlined),
@@ -1009,6 +1025,8 @@ class _AddEditStudentDialogState extends State<AddEditStudentDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Email',
                           prefixIcon: Icon(Icons.email_outlined),
@@ -1035,6 +1053,7 @@ class _AddEditStudentDialogState extends State<AddEditStudentDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _guardianNameController,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Guardian Name',
                           prefixIcon: Icon(Icons.person_outline),
@@ -1051,6 +1070,8 @@ class _AddEditStudentDialogState extends State<AddEditStudentDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _guardianContactController,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Guardian Contact',
                           prefixIcon: Icon(Icons.phone_outlined),
@@ -1081,6 +1102,8 @@ class _AddEditStudentDialogState extends State<AddEditStudentDialog> {
                 // Roll Number
                 TextFormField(
                   controller: _rollNumberController,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
                   decoration: const InputDecoration(
                     labelText: 'Roll Number',
                     prefixIcon: Icon(Icons.numbers_outlined),
