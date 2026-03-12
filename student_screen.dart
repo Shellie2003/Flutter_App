@@ -372,22 +372,25 @@ class _StudentScreenState extends State<StudentScreen> with SingleTickerProvider
                 child: Row(
                   children: [
                     // Student image
-                    Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: student.profileImageUrl != null
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Image.network(
-                                student.profileImageUrl!,
-                                fit: BoxFit.cover,
-                              ),
-                            )
-                          : Center(
+                    Hero(
+                      tag: 'student-avatar-${student.id}',
+                      child: Container(
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: student.profileImageUrl != null
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.network(
+                                  student.profileImageUrl!,
+                                  fit: BoxFit.cover,
+                                  semanticLabel: 'Profile image of ${student.fullName}',
+                                ),
+                              )
+                            : Center(
                               child: Text(
                                 student.firstName[0] + student.lastName[0],
                                 style: TextStyle(
@@ -540,22 +543,25 @@ class StudentDetailsBottomSheet extends StatelessWidget {
           Row(
             children: [
               // Student image
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: student.profileImageUrl != null
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: Image.network(
-                          student.profileImageUrl!,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    : Center(
+              Hero(
+                tag: 'student-avatar-${student.id}',
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: student.profileImageUrl != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.network(
+                            student.profileImageUrl!,
+                            fit: BoxFit.cover,
+                            semanticLabel: 'Profile image of ${student.fullName}',
+                          ),
+                        )
+                      : Center(
                         child: Text(
                           student.firstName[0] + student.lastName[0],
                           style: TextStyle(
