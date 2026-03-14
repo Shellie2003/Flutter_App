@@ -451,6 +451,7 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                     
                     // Action buttons
                     PopupMenuButton<String>(
+                      tooltip: 'More options',
                       icon: const Icon(Icons.more_vert),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       onSelected: (value) {
@@ -546,6 +547,7 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
                 ),
               ),
               IconButton(
+                tooltip: 'Close',
                 onPressed: () => Navigator.pop(context),
                 icon: Container(
                   padding: const EdgeInsets.all(4),
@@ -930,6 +932,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Close',
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(Icons.close),
                       splashRadius: 24,
@@ -955,6 +958,8 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _firstNameController,
+                        autofocus: true,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'First Name',
                           prefixIcon: Icon(Icons.person_outline),
@@ -971,6 +976,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _lastNameController,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Last Name',
                           prefixIcon: Icon(Icons.person_outline),
@@ -1064,6 +1070,8 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Phone',
                           prefixIcon: Icon(Icons.phone_outlined),
@@ -1080,6 +1088,8 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Email',
                           prefixIcon: Icon(Icons.email_outlined),
