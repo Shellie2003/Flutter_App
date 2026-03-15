@@ -373,31 +373,37 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                 child: Row(
                   children: [
                     // Teacher image
-                    Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: AppTheme.secondaryColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: teacher.profileImageUrl != null
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Image.network(
-                                teacher.profileImageUrl!,
-                                fit: BoxFit.cover,
-                              ),
-                            )
-                          : Center(
-                              child: Text(
-                                teacher.firstName[0] + teacher.lastName[0],
-                                style: TextStyle(
-                                  color: AppTheme.secondaryColor,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
+                    Hero(
+                      tag: 'teacher-image-${teacher.id}',
+                      child: Container(
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          color: AppTheme.secondaryColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: teacher.profileImageUrl != null
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.network(
+                                  teacher.profileImageUrl!,
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                            : Center(
+                                child: Material(
+                                  color: Colors.transparent,
+                                  child: Text(
+                                    teacher.firstName[0] + teacher.lastName[0],
+                                    style: TextStyle(
+                                      color: AppTheme.secondaryColor,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+                      ),
                     ),
                     const SizedBox(width: 16),
                     
@@ -452,6 +458,7 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                     // Action buttons
                     PopupMenuButton<String>(
                       icon: const Icon(Icons.more_vert),
+                      tooltip: 'More options',
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       onSelected: (value) {
                         switch (value) {
@@ -547,6 +554,7 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
               ),
               IconButton(
                 onPressed: () => Navigator.pop(context),
+                tooltip: 'Close',
                 icon: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
@@ -564,31 +572,37 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
           Row(
             children: [
               // Teacher image
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: AppTheme.secondaryColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: teacher.profileImageUrl != null
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: Image.network(
-                          teacher.profileImageUrl!,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    : Center(
-                        child: Text(
-                          teacher.firstName[0] + teacher.lastName[0],
-                          style: TextStyle(
-                            color: AppTheme.secondaryColor,
-                            fontSize: 32,
-                            fontWeight: FontWeight.bold,
+              Hero(
+                tag: 'teacher-image-${teacher.id}',
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: AppTheme.secondaryColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: teacher.profileImageUrl != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.network(
+                            teacher.profileImageUrl!,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      : Center(
+                          child: Material(
+                            color: Colors.transparent,
+                            child: Text(
+                              teacher.firstName[0] + teacher.lastName[0],
+                              style: TextStyle(
+                                color: AppTheme.secondaryColor,
+                                fontSize: 32,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                ),
               ),
               const SizedBox(width: 16),
               
@@ -931,6 +945,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(context),
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close),
                       splashRadius: 24,
                     ),
@@ -955,6 +970,8 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _firstNameController,
+                        autofocus: true,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'First Name',
                           prefixIcon: Icon(Icons.person_outline),
@@ -971,6 +988,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _lastNameController,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Last Name',
                           prefixIcon: Icon(Icons.person_outline),
@@ -1033,6 +1051,8 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                 // Address
                 TextFormField(
                   controller: _addressController,
+                  keyboardType: TextInputType.multiline,
+                  textInputAction: TextInputAction.newline,
                   decoration: const InputDecoration(
                     labelText: 'Address',
                     prefixIcon: Icon(Icons.home_outlined),
@@ -1064,6 +1084,8 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Phone',
                           prefixIcon: Icon(Icons.phone_outlined),
@@ -1080,6 +1102,8 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Email',
                           prefixIcon: Icon(Icons.email_outlined),
@@ -1114,6 +1138,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                 // Qualification
                 TextFormField(
                   controller: _qualificationController,
+                  textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'Qualification',
                     prefixIcon: Icon(Icons.school_outlined),
