@@ -372,31 +372,37 @@ class _StudentScreenState extends State<StudentScreen> with SingleTickerProvider
                 child: Row(
                   children: [
                     // Student image
-                    Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: student.profileImageUrl != null
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Image.network(
-                                student.profileImageUrl!,
-                                fit: BoxFit.cover,
-                              ),
-                            )
-                          : Center(
-                              child: Text(
-                                student.firstName[0] + student.lastName[0],
-                                style: TextStyle(
-                                  color: AppTheme.primaryColor,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
+                    Hero(
+                      tag: 'student-image-${student.id}',
+                      child: Container(
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: student.profileImageUrl != null
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.network(
+                                  student.profileImageUrl!,
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                            : Material(
+                                color: Colors.transparent,
+                                child: Center(
+                                  child: Text(
+                                    student.firstName[0] + student.lastName[0],
+                                    style: const TextStyle(
+                                      color: AppTheme.primaryColor,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+                      ),
                     ),
                     const SizedBox(width: 16),
                     
@@ -540,31 +546,37 @@ class StudentDetailsBottomSheet extends StatelessWidget {
           Row(
             children: [
               // Student image
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: student.profileImageUrl != null
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: Image.network(
-                          student.profileImageUrl!,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    : Center(
-                        child: Text(
-                          student.firstName[0] + student.lastName[0],
-                          style: TextStyle(
-                            color: AppTheme.primaryColor,
-                            fontSize: 32,
-                            fontWeight: FontWeight.bold,
+              Hero(
+                tag: 'student-image-${student.id}',
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: student.profileImageUrl != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.network(
+                            student.profileImageUrl!,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      : Material(
+                          color: Colors.transparent,
+                          child: Center(
+                            child: Text(
+                              student.firstName[0] + student.lastName[0],
+                              style: const TextStyle(
+                                color: AppTheme.primaryColor,
+                                fontSize: 32,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                ),
               ),
               const SizedBox(width: 16),
               
