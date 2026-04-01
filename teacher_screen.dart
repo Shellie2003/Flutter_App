@@ -6,7 +6,6 @@ import '../models/teacher.dart';
 import '../services/data_service.dart';
 import '../theme/app_theme.dart';
 
-
 class TeacherScreen extends StatefulWidget {
   const TeacherScreen({Key? key}) : super(key: key);
 
@@ -14,18 +13,37 @@ class TeacherScreen extends StatefulWidget {
   State<TeacherScreen> createState() => _TeacherScreenState();
 }
 
-class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProviderStateMixin {
+class _TeacherScreenState extends State<TeacherScreen>
+    with SingleTickerProviderStateMixin {
   bool _isLoading = true;
   List<Teacher> _teachers = [];
   List<Teacher> _filteredTeachers = [];
   String _searchQuery = '';
   String _selectedPosition = 'All';
   String _selectedSubject = 'All';
-  
+
   late AnimationController _animationController;
-  final List<String> _positions = ['All', 'Teacher', 'Head of Department', 'Coordinator', 'Principal', 'Vice Principal'];
-  final List<String> _subjects = ['All', 'Mathematics', 'Science', 'Physics', 'Chemistry', 'Biology', 'English', 'History', 'Geography', 'Computer Science'];
-  
+  final List<String> _positions = [
+    'All',
+    'Teacher',
+    'Head of Department',
+    'Coordinator',
+    'Principal',
+    'Vice Principal',
+  ];
+  final List<String> _subjects = [
+    'All',
+    'Mathematics',
+    'Science',
+    'Physics',
+    'Chemistry',
+    'Biology',
+    'English',
+    'History',
+    'Geography',
+    'Computer Science',
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -35,22 +53,22 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
     );
     _loadTeachers();
   }
-  
+
   @override
   void dispose() {
     _animationController.dispose();
     super.dispose();
   }
-  
+
   Future<void> _loadTeachers() async {
     setState(() {
       _isLoading = true;
     });
-    
+
     try {
       final dataService = Provider.of<DataService>(context, listen: false);
       final teachers = await dataService.getTeachers();
-      
+
       setState(() {
         _teachers = teachers;
         _applyFilters();
@@ -63,27 +81,37 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
       _showErrorSnackBar('Failed to load teachers');
     }
   }
-  
+
   void _applyFilters() {
     setState(() {
       _filteredTeachers = _teachers.where((teacher) {
         // Apply search filter
-        final matchesSearch = teacher.fullName.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+        final matchesSearch =
+            teacher.fullName.toLowerCase().contains(
+              _searchQuery.toLowerCase(),
+            ) ||
             teacher.email.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-            teacher.qualification.toLowerCase().contains(_searchQuery.toLowerCase());
-        
+            teacher.qualification.toLowerCase().contains(
+              _searchQuery.toLowerCase(),
+            );
+
         // Apply position filter
-        final matchesPosition = _selectedPosition == 'All' || teacher.position.contains(_selectedPosition);
-        
+        final matchesPosition =
+            _selectedPosition == 'All' ||
+            teacher.position.contains(_selectedPosition);
+
         // Apply subject filter
-        final matchesSubject = _selectedSubject == 'All' || 
-            teacher.subjectsTaught.any((subject) => subject.contains(_selectedSubject));
-        
+        final matchesSubject =
+            _selectedSubject == 'All' ||
+            teacher.subjectsTaught.any(
+              (subject) => subject.contains(_selectedSubject),
+            );
+
         return matchesSearch && matchesPosition && matchesSubject;
       }).toList();
     });
   }
-  
+
   void _showErrorSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -93,7 +121,7 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
       ),
     );
   }
-  
+
   Future<void> _showTeacherDetails(Teacher teacher) async {
     // Show teacher details in a modal bottom sheet
     await showModalBottomSheet(
@@ -103,7 +131,7 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
       builder: (context) => TeacherDetailsBottomSheet(teacher: teacher),
     );
   }
-  
+
   Future<void> _showAddEditTeacherDialog(Teacher? teacher) async {
     // Show dialog to add or edit teacher
     // If teacher is null, it's an add operation, otherwise it's an edit
@@ -111,13 +139,13 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
       context: context,
       builder: (context) => AddEditTeacherDialog(teacher: teacher),
     );
-    
+
     if (result == true) {
       // Reload teachers if changes were made
       _loadTeachers();
     }
   }
-  
+
   Future<void> _confirmDeleteTeacher(Teacher teacher) async {
     final result = await showDialog<bool>(
       context: context,
@@ -137,13 +165,13 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
         ],
       ),
     );
-    
+
     if (result == true) {
       try {
         final dataService = Provider.of<DataService>(context, listen: false);
         await dataService.deleteTeacher(teacher.id);
         _loadTeachers();
-        
+
         // Show success message
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -177,9 +205,8 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                     children: [
                       Text(
                         'Teachers',
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       Text(
                         'Manage teacher records',
@@ -196,13 +223,16 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                     style: ElevatedButton.styleFrom(
                       foregroundColor: Colors.white,
                       backgroundColor: AppTheme.secondaryColor,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            
+
             // Search and Filter
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -218,7 +248,10 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                     },
                     decoration: InputDecoration(
                       hintText: 'Search teachers...',
-                      prefixIcon: const Icon(Icons.search, color: AppTheme.secondaryColor),
+                      prefixIcon: const Icon(
+                        Icons.search,
+                        color: AppTheme.secondaryColor,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
@@ -228,7 +261,7 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                     ),
                   ),
                   const SizedBox(height: 15),
-                  
+
                   // Filter options
                   Row(
                     children: [
@@ -238,7 +271,10 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                           value: _selectedPosition,
                           decoration: InputDecoration(
                             labelText: 'Position',
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide.none,
@@ -246,10 +282,14 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                             fillColor: Theme.of(context).cardTheme.color,
                             filled: true,
                           ),
-                          items: _positions.map((position) => DropdownMenuItem(
-                            value: position,
-                            child: Text(position),
-                          )).toList(),
+                          items: _positions
+                              .map(
+                                (position) => DropdownMenuItem(
+                                  value: position,
+                                  child: Text(position),
+                                ),
+                              )
+                              .toList(),
                           onChanged: (value) {
                             if (value != null) {
                               setState(() {
@@ -261,14 +301,17 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                         ),
                       ),
                       const SizedBox(width: 15),
-                      
+
                       // Subject filter
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           value: _selectedSubject,
                           decoration: InputDecoration(
                             labelText: 'Subject',
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide.none,
@@ -276,10 +319,14 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                             fillColor: Theme.of(context).cardTheme.color,
                             filled: true,
                           ),
-                          items: _subjects.map((subject) => DropdownMenuItem(
-                            value: subject,
-                            child: Text(subject),
-                          )).toList(),
+                          items: _subjects
+                              .map(
+                                (subject) => DropdownMenuItem(
+                                  value: subject,
+                                  child: Text(subject),
+                                ),
+                              )
+                              .toList(),
                           onChanged: (value) {
                             if (value != null) {
                               setState(() {
@@ -295,14 +342,14 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                 ],
               ),
             ),
-            
+
             const SizedBox(height: 15),
-            
+
             // Teacher list
             Expanded(
               child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : _filteredTeachers.isEmpty
+                  ? const Center(child: CircularProgressIndicator())
+                  : _filteredTeachers.isEmpty
                   ? Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -310,14 +357,19 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                           Icon(
                             Icons.search_off,
                             size: 64,
-                            color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.5),
+                            color: Theme.of(
+                              context,
+                            ).textTheme.bodySmall?.color?.withOpacity(0.5),
                           ),
                           const SizedBox(height: 16),
                           Text(
                             'No teachers found',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: Theme.of(context).textTheme.bodySmall?.color,
-                            ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).textTheme.bodySmall?.color,
+                                ),
                           ),
                           const SizedBox(height: 8),
                           TextButton.icon(
@@ -343,7 +395,7 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
       ),
     );
   }
-  
+
   Widget _buildTeacherCard(Teacher teacher, int index) {
     return AnimatedBuilder(
       animation: _animationController,
@@ -355,16 +407,15 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
           builder: (context, value, child) {
             return Transform.translate(
               offset: Offset(0, 50 * (1 - value)),
-              child: Opacity(
-                opacity: value,
-                child: child,
-              ),
+              child: Opacity(opacity: value, child: child),
             );
           },
           child: Card(
             margin: const EdgeInsets.only(bottom: 16),
             elevation: 2,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: InkWell(
               onTap: () => _showTeacherDetails(teacher),
               borderRadius: BorderRadius.circular(16),
@@ -400,7 +451,7 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                             ),
                     ),
                     const SizedBox(width: 16),
-                    
+
                     // Teacher info
                     Expanded(
                       child: Column(
@@ -408,16 +459,14 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                         children: [
                           Text(
                             teacher.fullName,
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             teacher.position,
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(fontWeight: FontWeight.w500),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -429,10 +478,13 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                         ],
                       ),
                     ),
-                    
+
                     // Years of service badge
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: AppTheme.secondaryColor.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(12),
@@ -446,13 +498,16 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                         ),
                       ),
                     ),
-                    
+
                     const SizedBox(width: 8),
-                    
+
                     // Action buttons
                     PopupMenuButton<String>(
+                      tooltip: 'More options',
                       icon: const Icon(Icons.more_vert),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       onSelected: (value) {
                         switch (value) {
                           case 'view':
@@ -491,9 +546,16 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                           value: 'delete',
                           child: Row(
                             children: [
-                              Icon(Icons.delete, size: 20, color: AppTheme.error),
+                              Icon(
+                                Icons.delete,
+                                size: 20,
+                                color: AppTheme.error,
+                              ),
                               const SizedBox(width: 8),
-                              Text('Delete', style: TextStyle(color: AppTheme.error)),
+                              Text(
+                                'Delete',
+                                style: TextStyle(color: AppTheme.error),
+                              ),
                             ],
                           ),
                         ),
@@ -512,8 +574,9 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
 
 class TeacherDetailsBottomSheet extends StatelessWidget {
   final Teacher teacher;
-  
-  const TeacherDetailsBottomSheet({Key? key, required this.teacher}) : super(key: key);
+
+  const TeacherDetailsBottomSheet({Key? key, required this.teacher})
+    : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -541,16 +604,19 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
             children: [
               Text(
                 'Teacher Details',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               IconButton(
                 onPressed: () => Navigator.pop(context),
+                tooltip: 'Close',
                 icon: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).dividerTheme.color?.withOpacity(0.1),
+                    color: Theme.of(
+                      context,
+                    ).dividerTheme.color?.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(Icons.close),
@@ -559,7 +625,7 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          
+
           // Teacher profile header
           Row(
             children: [
@@ -591,7 +657,7 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
                       ),
               ),
               const SizedBox(width: 16),
-              
+
               // Basic teacher info
               Expanded(
                 child: Column(
@@ -621,7 +687,7 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
-          
+
           // Teacher details
           Flexible(
             child: SingleChildScrollView(
@@ -630,31 +696,59 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildSectionTitle(context, 'Personal Information'),
-                  _buildDetailItem(context, 'Date of Birth', DateFormat('MMMM d, yyyy').format(teacher.dateOfBirth)),
+                  _buildDetailItem(
+                    context,
+                    'Date of Birth',
+                    DateFormat('MMMM d, yyyy').format(teacher.dateOfBirth),
+                  ),
                   _buildDetailItem(context, 'Gender', teacher.gender),
                   _buildDetailItem(context, 'Address', teacher.address),
-                  
+
                   _buildSectionTitle(context, 'Contact Information'),
                   _buildDetailItem(context, 'Phone', teacher.phone),
                   _buildDetailItem(context, 'Email', teacher.email),
-                  
+
                   _buildSectionTitle(context, 'Professional Information'),
-                  _buildDetailItem(context, 'Joining Date', DateFormat('MMMM d, yyyy').format(teacher.joiningDate)),
-                  _buildDetailItem(context, 'Years of Service', '${teacher.yearsOfService} ${teacher.yearsOfService == 1 ? 'year' : 'years'}'),
-                  _buildDetailItem(context, 'Qualification', teacher.qualification),
-                  
+                  _buildDetailItem(
+                    context,
+                    'Joining Date',
+                    DateFormat('MMMM d, yyyy').format(teacher.joiningDate),
+                  ),
+                  _buildDetailItem(
+                    context,
+                    'Years of Service',
+                    '${teacher.yearsOfService} ${teacher.yearsOfService == 1 ? 'year' : 'years'}',
+                  ),
+                  _buildDetailItem(
+                    context,
+                    'Qualification',
+                    teacher.qualification,
+                  ),
+
                   _buildSectionTitle(context, 'Teaching Details'),
-                  _buildDetailItem(context, 'Subjects Taught', teacher.subjectsTaught.join(', ')),
-                  _buildDetailItem(context, 'Classes Taught', teacher.classesTaught.join(', ')),
-                  
+                  _buildDetailItem(
+                    context,
+                    'Subjects Taught',
+                    teacher.subjectsTaught.join(', '),
+                  ),
+                  _buildDetailItem(
+                    context,
+                    'Classes Taught',
+                    teacher.classesTaught.join(', '),
+                  ),
+
                   // Additional info if any
-                  if (teacher.additionalInfo.isNotEmpty) ...[  
+                  if (teacher.additionalInfo.isNotEmpty) ...[
                     _buildSectionTitle(context, 'Additional Information'),
                     ...teacher.additionalInfo.entries.map(
-                      (entry) => _buildDetailItem(context, entry.key, entry.value.toString()),
+                      (entry) => _buildDetailItem(
+                        context,
+                        entry.key,
+                        entry.value.toString(),
+                      ),
                     ),
                   ],
-                  
+
                   const SizedBox(height: 16),
                 ],
               ),
@@ -664,7 +758,7 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
       ),
     );
   }
-  
+
   Widget _buildSectionTitle(BuildContext context, String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -683,7 +777,7 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
       ),
     );
   }
-  
+
   Widget _buildDetailItem(BuildContext context, String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -694,16 +788,13 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
             width: 120,
             child: Text(
               label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
           Expanded(
-            child: Text(
-              value,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            child: Text(value, style: Theme.of(context).textTheme.bodyMedium),
           ),
         ],
       ),
@@ -713,7 +804,7 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
 
 class AddEditTeacherDialog extends StatefulWidget {
   final Teacher? teacher;
-  
+
   const AddEditTeacherDialog({Key? key, this.teacher}) : super(key: key);
 
   @override
@@ -728,33 +819,64 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
   late TextEditingController _emailController;
   late TextEditingController _qualificationController;
   late TextEditingController _addressController;
-  
-  DateTime _selectedDateOfBirth = DateTime.now().subtract(const Duration(days: 365 * 30)); // Default to 30 years ago
+
+  DateTime _selectedDateOfBirth = DateTime.now().subtract(
+    const Duration(days: 365 * 30),
+  ); // Default to 30 years ago
   DateTime _selectedJoiningDate = DateTime.now();
   String _selectedGender = 'Male';
   String _selectedPosition = 'Teacher';
-  
+
   List<String> _subjectsTaught = ['Mathematics'];
   List<String> _classesTaught = ['6A'];
-  
-  final List<String> _allSubjects = ['Mathematics', 'Science', 'Physics', 'Chemistry', 'Biology', 'English', 'History', 'Geography', 'Computer Science'];
-  final List<String> _allClasses = ['6A', '6B', '7A', '7B', '8A', '8B', '9A', '9B', '10A', '10B', '11A', '11B', '12A', '12B'];
-  
+
+  final List<String> _allSubjects = [
+    'Mathematics',
+    'Science',
+    'Physics',
+    'Chemistry',
+    'Biology',
+    'English',
+    'History',
+    'Geography',
+    'Computer Science',
+  ];
+  final List<String> _allClasses = [
+    '6A',
+    '6B',
+    '7A',
+    '7B',
+    '8A',
+    '8B',
+    '9A',
+    '9B',
+    '10A',
+    '10B',
+    '11A',
+    '11B',
+    '12A',
+    '12B',
+  ];
+
   bool _isLoading = false;
-  
+
   @override
   void initState() {
     super.initState();
-    
+
     // Initialize controllers with teacher data if editing
     final teacher = widget.teacher;
-    _firstNameController = TextEditingController(text: teacher?.firstName ?? '');
+    _firstNameController = TextEditingController(
+      text: teacher?.firstName ?? '',
+    );
     _lastNameController = TextEditingController(text: teacher?.lastName ?? '');
     _phoneController = TextEditingController(text: teacher?.phone ?? '');
     _emailController = TextEditingController(text: teacher?.email ?? '');
-    _qualificationController = TextEditingController(text: teacher?.qualification ?? '');
+    _qualificationController = TextEditingController(
+      text: teacher?.qualification ?? '',
+    );
     _addressController = TextEditingController(text: teacher?.address ?? '');
-    
+
     if (teacher != null) {
       _selectedDateOfBirth = teacher.dateOfBirth;
       _selectedJoiningDate = teacher.joiningDate;
@@ -764,7 +886,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
       _classesTaught = List.from(teacher.classesTaught);
     }
   }
-  
+
   @override
   void dispose() {
     _firstNameController.dispose();
@@ -775,22 +897,24 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
     _addressController.dispose();
     super.dispose();
   }
-  
+
   Future<void> _selectDateOfBirth() async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: _selectedDateOfBirth,
       firstDate: DateTime(1950),
-      lastDate: DateTime.now().subtract(const Duration(days: 365 * 18)), // Must be at least 18 years old
+      lastDate: DateTime.now().subtract(
+        const Duration(days: 365 * 18),
+      ), // Must be at least 18 years old
     );
-    
+
     if (picked != null && picked != _selectedDateOfBirth) {
       setState(() {
         _selectedDateOfBirth = picked;
       });
     }
   }
-  
+
   Future<void> _selectJoiningDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -798,14 +922,14 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
     );
-    
+
     if (picked != null && picked != _selectedJoiningDate) {
       setState(() {
         _selectedJoiningDate = picked;
       });
     }
   }
-  
+
   void _toggleSubject(String subject) {
     setState(() {
       if (_subjectsTaught.contains(subject)) {
@@ -815,7 +939,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
       }
     });
   }
-  
+
   void _toggleClass(String className) {
     setState(() {
       if (_classesTaught.contains(className)) {
@@ -825,7 +949,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
       }
     });
   }
-  
+
   Future<void> _saveTeacher() async {
     if (_formKey.currentState!.validate()) {
       // Validate that at least one subject and class is selected
@@ -839,7 +963,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
         );
         return;
       }
-      
+
       if (_classesTaught.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -850,14 +974,14 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
         );
         return;
       }
-      
+
       setState(() {
         _isLoading = true;
       });
-      
+
       try {
         final dataService = Provider.of<DataService>(context, listen: false);
-        
+
         final teacher = Teacher(
           id: widget.teacher?.id,
           firstName: _firstNameController.text,
@@ -875,7 +999,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
           profileImageUrl: widget.teacher?.profileImageUrl,
           additionalInfo: widget.teacher?.additionalInfo ?? {},
         );
-        
+
         if (widget.teacher == null) {
           // Add new teacher
           await dataService.addTeacher(teacher);
@@ -883,14 +1007,14 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
           // Update existing teacher
           await dataService.updateTeacher(teacher);
         }
-        
+
         if (!mounted) return;
         Navigator.pop(context, true); // Pop with success result
       } catch (e) {
         setState(() {
           _isLoading = false;
         });
-        
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: ${e.toString()}'),
@@ -906,7 +1030,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
   Widget build(BuildContext context) {
     final isEditing = widget.teacher != null;
     final title = isEditing ? 'Edit Teacher' : 'Add New Teacher';
-    
+
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
@@ -931,13 +1055,14 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(context),
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close),
                       splashRadius: 24,
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Personal Information
                 Text(
                   'Personal Information',
@@ -948,13 +1073,14 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                 ),
                 const Divider(),
                 const SizedBox(height: 16),
-                
+
                 // First Name and Last Name
                 Row(
                   children: [
                     Expanded(
                       child: TextFormField(
                         controller: _firstNameController,
+                        autofocus: true,
                         decoration: const InputDecoration(
                           labelText: 'First Name',
                           prefixIcon: Icon(Icons.person_outline),
@@ -986,7 +1112,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Date of Birth and Gender
                 Row(
                   children: [
@@ -999,12 +1125,16 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                             labelText: 'Date of Birth',
                             prefixIcon: Icon(Icons.calendar_today),
                           ),
-                          child: Text(DateFormat('MMM d, yyyy').format(_selectedDateOfBirth)),
+                          child: Text(
+                            DateFormat(
+                              'MMM d, yyyy',
+                            ).format(_selectedDateOfBirth),
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 16),
-                    
+
                     // Gender
                     Expanded(
                       child: DropdownButtonFormField<String>(
@@ -1013,10 +1143,14 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                           labelText: 'Gender',
                           prefixIcon: Icon(Icons.people_outline),
                         ),
-                        items: ['Male', 'Female', 'Other'].map((gender) => DropdownMenuItem(
-                          value: gender,
-                          child: Text(gender),
-                        )).toList(),
+                        items: ['Male', 'Female', 'Other']
+                            .map(
+                              (gender) => DropdownMenuItem(
+                                value: gender,
+                                child: Text(gender),
+                              ),
+                            )
+                            .toList(),
                         onChanged: (value) {
                           if (value != null) {
                             setState(() {
@@ -1029,7 +1163,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Address
                 TextFormField(
                   controller: _addressController,
@@ -1046,7 +1180,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                   maxLines: 2,
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Contact Information
                 Text(
                   'Contact Information',
@@ -1057,7 +1191,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                 ),
                 const Divider(),
                 const SizedBox(height: 16),
-                
+
                 // Phone and Email
                 Row(
                   children: [
@@ -1099,7 +1233,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Professional Information
                 Text(
                   'Professional Information',
@@ -1110,7 +1244,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                 ),
                 const Divider(),
                 const SizedBox(height: 16),
-                
+
                 // Qualification
                 TextFormField(
                   controller: _qualificationController,
@@ -1126,7 +1260,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                   },
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Position and Joining Date
                 Row(
                   children: [
@@ -1138,16 +1272,21 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                           labelText: 'Position',
                           prefixIcon: Icon(Icons.work_outline),
                         ),
-                        items: [
-                          'Teacher', 
-                          'Head of Department', 
-                          'Coordinator', 
-                          'Principal', 
-                          'Vice Principal'
-                        ].map((position) => DropdownMenuItem(
-                          value: position,
-                          child: Text(position),
-                        )).toList(),
+                        items:
+                            [
+                                  'Teacher',
+                                  'Head of Department',
+                                  'Coordinator',
+                                  'Principal',
+                                  'Vice Principal',
+                                ]
+                                .map(
+                                  (position) => DropdownMenuItem(
+                                    value: position,
+                                    child: Text(position),
+                                  ),
+                                )
+                                .toList(),
                         onChanged: (value) {
                           if (value != null) {
                             setState(() {
@@ -1158,7 +1297,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                       ),
                     ),
                     const SizedBox(width: 16),
-                    
+
                     // Joining Date
                     Expanded(
                       child: InkWell(
@@ -1168,14 +1307,18 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                             labelText: 'Joining Date',
                             prefixIcon: Icon(Icons.calendar_today),
                           ),
-                          child: Text(DateFormat('MMM d, yyyy').format(_selectedJoiningDate)),
+                          child: Text(
+                            DateFormat(
+                              'MMM d, yyyy',
+                            ).format(_selectedJoiningDate),
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Teaching Details
                 Text(
                   'Teaching Details',
@@ -1186,7 +1329,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                 ),
                 const Divider(),
                 const SizedBox(height: 16),
-                
+
                 // Subjects Taught
                 Text(
                   'Subjects Taught',
@@ -1208,7 +1351,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                   }).toList(),
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Classes Taught
                 Text(
                   'Classes Taught',
@@ -1230,13 +1373,15 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                   }).toList(),
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Button row
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton(
-                      onPressed: _isLoading ? null : () => Navigator.pop(context),
+                      onPressed: _isLoading
+                          ? null
+                          : () => Navigator.pop(context),
                       child: const Text('Cancel'),
                     ),
                     const SizedBox(width: 16),
@@ -1249,7 +1394,10 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                           ? const SizedBox(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
                             )
                           : Text(isEditing ? 'Update' : 'Add'),
                     ),

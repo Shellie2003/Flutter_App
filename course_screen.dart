@@ -6,7 +6,6 @@ import '../models/teacher.dart';
 import '../services/data_service.dart';
 import '../theme/app_theme.dart';
 
-
 class CourseScreen extends StatefulWidget {
   const CourseScreen({Key? key}) : super(key: key);
 
@@ -14,21 +13,32 @@ class CourseScreen extends StatefulWidget {
   State<CourseScreen> createState() => _CourseScreenState();
 }
 
-class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderStateMixin {
+class _CourseScreenState extends State<CourseScreen>
+    with SingleTickerProviderStateMixin {
   bool _isLoading = true;
   List<Course> _courses = [];
   List<Course> _filteredCourses = [];
   List<Teacher> _teachers = [];
   Map<String, String> _teacherNames = {};
-  
+
   String _searchQuery = '';
   String _selectedGradeLevel = 'All';
   String _selectedCourseType = 'All';
-  
+
   late AnimationController _animationController;
-  final List<String> _gradeLevels = ['All', '5', '6', '7', '8', '9', '10', '11', '12'];
+  final List<String> _gradeLevels = [
+    'All',
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+    '10',
+    '11',
+    '12',
+  ];
   final List<String> _courseTypes = ['All', 'Core', 'Elective', 'Enrichment'];
-  
+
   @override
   void initState() {
     super.initState();
@@ -38,29 +48,29 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
     );
     _loadData();
   }
-  
+
   @override
   void dispose() {
     _animationController.dispose();
     super.dispose();
   }
-  
+
   Future<void> _loadData() async {
     setState(() {
       _isLoading = true;
     });
-    
+
     try {
       final dataService = Provider.of<DataService>(context, listen: false);
       final courses = await dataService.getCourses();
       final teachers = await dataService.getTeachers();
-      
+
       // Create a map of teacher IDs to names for quick lookup
       final teacherNamesMap = <String, String>{};
       for (final teacher in teachers) {
         teacherNamesMap[teacher.id] = teacher.fullName;
       }
-      
+
       setState(() {
         _courses = courses;
         _teachers = teachers;
@@ -75,29 +85,36 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
       _showErrorSnackBar('Failed to load data');
     }
   }
-  
+
   void _applyFilters() {
     setState(() {
       _filteredCourses = _courses.where((course) {
         // Apply search filter
-        final matchesSearch = course.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+        final matchesSearch =
+            course.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
             course.code.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-            course.description.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-            (_teacherNames[course.teacherId]?.toLowerCase() ?? '').contains(_searchQuery.toLowerCase());
-        
+            course.description.toLowerCase().contains(
+              _searchQuery.toLowerCase(),
+            ) ||
+            (_teacherNames[course.teacherId]?.toLowerCase() ?? '').contains(
+              _searchQuery.toLowerCase(),
+            );
+
         // Apply grade level filter
-        final matchesGradeLevel = _selectedGradeLevel == 'All' || 
+        final matchesGradeLevel =
+            _selectedGradeLevel == 'All' ||
             course.gradeLevel.contains(_selectedGradeLevel);
-        
+
         // Apply course type filter
-        final matchesCourseType = _selectedCourseType == 'All' || 
+        final matchesCourseType =
+            _selectedCourseType == 'All' ||
             course.courseType == _selectedCourseType;
-        
+
         return matchesSearch && matchesGradeLevel && matchesCourseType;
       }).toList();
     });
   }
-  
+
   void _showErrorSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -107,7 +124,7 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
       ),
     );
   }
-  
+
   Future<void> _showCourseDetails(Course course) async {
     // Show course details in a modal bottom sheet
     await showModalBottomSheet(
@@ -120,24 +137,22 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
       ),
     );
   }
-  
+
   Future<void> _showAddEditCourseDialog(Course? course) async {
     // Show dialog to add or edit course
     // If course is null, it's an add operation, otherwise it's an edit
     final result = await showDialog<bool>(
       context: context,
-      builder: (context) => AddEditCourseDialog(
-        course: course,
-        teachers: _teachers,
-      ),
+      builder: (context) =>
+          AddEditCourseDialog(course: course, teachers: _teachers),
     );
-    
+
     if (result == true) {
       // Reload courses if changes were made
       _loadData();
     }
   }
-  
+
   Future<void> _confirmDeleteCourse(Course course) async {
     final result = await showDialog<bool>(
       context: context,
@@ -157,13 +172,13 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
         ],
       ),
     );
-    
+
     if (result == true) {
       try {
         final dataService = Provider.of<DataService>(context, listen: false);
         await dataService.deleteCourse(course.id);
         _loadData();
-        
+
         // Show success message
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -197,9 +212,8 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                     children: [
                       Text(
                         'Courses',
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       Text(
                         'Manage course records',
@@ -216,13 +230,16 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                     style: ElevatedButton.styleFrom(
                       foregroundColor: Colors.white,
                       backgroundColor: AppTheme.accentColor,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            
+
             // Search and Filter
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -238,7 +255,10 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                     },
                     decoration: InputDecoration(
                       hintText: 'Search courses...',
-                      prefixIcon: const Icon(Icons.search, color: AppTheme.accentColor),
+                      prefixIcon: const Icon(
+                        Icons.search,
+                        color: AppTheme.accentColor,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
@@ -248,7 +268,7 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                     ),
                   ),
                   const SizedBox(height: 15),
-                  
+
                   // Filter options
                   Row(
                     children: [
@@ -258,7 +278,10 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                           value: _selectedGradeLevel,
                           decoration: InputDecoration(
                             labelText: 'Grade Level',
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide.none,
@@ -266,10 +289,14 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                             fillColor: Theme.of(context).cardTheme.color,
                             filled: true,
                           ),
-                          items: _gradeLevels.map((grade) => DropdownMenuItem(
-                            value: grade,
-                            child: Text(grade),
-                          )).toList(),
+                          items: _gradeLevels
+                              .map(
+                                (grade) => DropdownMenuItem(
+                                  value: grade,
+                                  child: Text(grade),
+                                ),
+                              )
+                              .toList(),
                           onChanged: (value) {
                             if (value != null) {
                               setState(() {
@@ -281,14 +308,17 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                         ),
                       ),
                       const SizedBox(width: 15),
-                      
+
                       // Course Type filter
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           value: _selectedCourseType,
                           decoration: InputDecoration(
                             labelText: 'Course Type',
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide.none,
@@ -296,10 +326,14 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                             fillColor: Theme.of(context).cardTheme.color,
                             filled: true,
                           ),
-                          items: _courseTypes.map((type) => DropdownMenuItem(
-                            value: type,
-                            child: Text(type),
-                          )).toList(),
+                          items: _courseTypes
+                              .map(
+                                (type) => DropdownMenuItem(
+                                  value: type,
+                                  child: Text(type),
+                                ),
+                              )
+                              .toList(),
                           onChanged: (value) {
                             if (value != null) {
                               setState(() {
@@ -315,14 +349,14 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                 ],
               ),
             ),
-            
+
             const SizedBox(height: 15),
-            
+
             // Course list
             Expanded(
               child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : _filteredCourses.isEmpty
+                  ? const Center(child: CircularProgressIndicator())
+                  : _filteredCourses.isEmpty
                   ? Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -330,14 +364,19 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                           Icon(
                             Icons.search_off,
                             size: 64,
-                            color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.5),
+                            color: Theme.of(
+                              context,
+                            ).textTheme.bodySmall?.color?.withOpacity(0.5),
                           ),
                           const SizedBox(height: 16),
                           Text(
                             'No courses found',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: Theme.of(context).textTheme.bodySmall?.color,
-                            ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).textTheme.bodySmall?.color,
+                                ),
                           ),
                           const SizedBox(height: 8),
                           TextButton.icon(
@@ -363,10 +402,10 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
       ),
     );
   }
-  
+
   Widget _buildCourseCard(Course course, int index) {
     final teacherName = _teacherNames[course.teacherId] ?? 'Unknown Teacher';
-    
+
     // Determine card accent color based on course type
     Color accentColor;
     switch (course.courseType) {
@@ -382,7 +421,7 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
       default:
         accentColor = AppTheme.info;
     }
-    
+
     return AnimatedBuilder(
       animation: _animationController,
       builder: (context, child) {
@@ -393,16 +432,15 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
           builder: (context, value, child) {
             return Transform.translate(
               offset: Offset(0, 50 * (1 - value)),
-              child: Opacity(
-                opacity: value,
-                child: child,
-              ),
+              child: Opacity(opacity: value, child: child),
             );
           },
           child: Card(
             margin: const EdgeInsets.only(bottom: 16),
             elevation: 2,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: InkWell(
               onTap: () => _showCourseDetails(course),
               borderRadius: BorderRadius.circular(16),
@@ -419,7 +457,10 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                   children: [
                     // Course header with code and type
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: accentColor.withOpacity(0.1),
                         borderRadius: const BorderRadius.only(
@@ -455,7 +496,10 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                             ],
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
                               color: accentColor.withOpacity(0.2),
                               borderRadius: BorderRadius.circular(12),
@@ -472,7 +516,7 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                         ],
                       ),
                     ),
-                    
+
                     // Course info
                     Padding(
                       padding: const EdgeInsets.all(16),
@@ -481,9 +525,8 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                         children: [
                           Text(
                             course.name,
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 8),
                           Text(
@@ -493,7 +536,7 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 16),
-                          
+
                           // Course details
                           Row(
                             children: [
@@ -505,7 +548,8 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                               const SizedBox(width: 8),
                               _buildDetailChip(
                                 icon: Icons.groups,
-                                label: 'Grades: ${course.gradeLevel.join(', ')}',
+                                label:
+                                    'Grades: ${course.gradeLevel.join(', ')}',
                                 color: AppTheme.primaryColor,
                               ),
                               const SizedBox(width: 8),
@@ -519,10 +563,13 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
                         ],
                       ),
                     ),
-                    
+
                     // Action buttons
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
@@ -556,7 +603,7 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
       },
     );
   }
-  
+
   Widget _buildDetailChip({
     required IconData icon,
     required String label,
@@ -595,7 +642,7 @@ class _CourseScreenState extends State<CourseScreen> with SingleTickerProviderSt
 class CourseDetailsBottomSheet extends StatelessWidget {
   final Course course;
   final String teacherName;
-  
+
   const CourseDetailsBottomSheet({
     Key? key,
     required this.course,
@@ -619,7 +666,7 @@ class CourseDetailsBottomSheet extends StatelessWidget {
       default:
         accentColor = AppTheme.info;
     }
-    
+
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(16),
@@ -644,16 +691,19 @@ class CourseDetailsBottomSheet extends StatelessWidget {
             children: [
               Text(
                 'Course Details',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               IconButton(
                 onPressed: () => Navigator.pop(context),
+                tooltip: 'Close',
                 icon: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).dividerTheme.color?.withOpacity(0.1),
+                    color: Theme.of(
+                      context,
+                    ).dividerTheme.color?.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(Icons.close),
@@ -662,7 +712,7 @@ class CourseDetailsBottomSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          
+
           // Course header
           Row(
             children: [
@@ -675,15 +725,11 @@ class CourseDetailsBottomSheet extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Center(
-                  child: Icon(
-                    Icons.book,
-                    color: accentColor,
-                    size: 40,
-                  ),
+                  child: Icon(Icons.book, color: accentColor, size: 40),
                 ),
               ),
               const SizedBox(width: 16),
-              
+
               // Basic course info
               Expanded(
                 child: Column(
@@ -702,7 +748,10 @@ class CourseDetailsBottomSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: accentColor.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(8),
@@ -722,7 +771,7 @@ class CourseDetailsBottomSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
-          
+
           // Course details
           Flexible(
             child: SingleChildScrollView(
@@ -730,7 +779,11 @@ class CourseDetailsBottomSheet extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSectionTitle(context, 'Course Description', accentColor),
+                  _buildSectionTitle(
+                    context,
+                    'Course Description',
+                    accentColor,
+                  ),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8.0),
                     child: Text(
@@ -738,27 +791,47 @@ class CourseDetailsBottomSheet extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ),
-                  
-                  _buildSectionTitle(context, 'Course Information', accentColor),
+
+                  _buildSectionTitle(
+                    context,
+                    'Course Information',
+                    accentColor,
+                  ),
                   _buildDetailItem(context, 'Instructor', teacherName),
                   _buildDetailItem(context, 'Credits', '${course.credits}'),
-                  _buildDetailItem(context, 'Grade Levels', course.gradeLevel.join(', ')),
-                  _buildDetailItem(context, 'Sections', course.sections.join(', ')),
-                  
+                  _buildDetailItem(
+                    context,
+                    'Grade Levels',
+                    course.gradeLevel.join(', '),
+                  ),
+                  _buildDetailItem(
+                    context,
+                    'Sections',
+                    course.sections.join(', '),
+                  ),
+
                   // Display syllabus if available
-                  if (course.syllabus.isNotEmpty) ...[  
+                  if (course.syllabus.isNotEmpty) ...[
                     _buildSectionTitle(context, 'Syllabus', accentColor),
                     ..._buildSyllabus(context, course.syllabus),
                   ],
-                  
+
                   // Additional info if any
-                  if (course.additionalInfo.isNotEmpty) ...[  
-                    _buildSectionTitle(context, 'Additional Information', accentColor),
+                  if (course.additionalInfo.isNotEmpty) ...[
+                    _buildSectionTitle(
+                      context,
+                      'Additional Information',
+                      accentColor,
+                    ),
                     ...course.additionalInfo.entries.map(
-                      (entry) => _buildDetailItem(context, entry.key, entry.value.toString()),
+                      (entry) => _buildDetailItem(
+                        context,
+                        entry.key,
+                        entry.value.toString(),
+                      ),
                     ),
                   ],
-                  
+
                   const SizedBox(height: 16),
                 ],
               ),
@@ -768,8 +841,12 @@ class CourseDetailsBottomSheet extends StatelessWidget {
       ),
     );
   }
-  
-  Widget _buildSectionTitle(BuildContext context, String title, Color accentColor) {
+
+  Widget _buildSectionTitle(
+    BuildContext context,
+    String title,
+    Color accentColor,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Column(
@@ -787,7 +864,7 @@ class CourseDetailsBottomSheet extends StatelessWidget {
       ),
     );
   }
-  
+
   Widget _buildDetailItem(BuildContext context, String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -798,25 +875,25 @@ class CourseDetailsBottomSheet extends StatelessWidget {
             width: 120,
             child: Text(
               label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
           Expanded(
-            child: Text(
-              value,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            child: Text(value, style: Theme.of(context).textTheme.bodyMedium),
           ),
         ],
       ),
     );
   }
-  
-  List<Widget> _buildSyllabus(BuildContext context, Map<String, dynamic> syllabus) {
+
+  List<Widget> _buildSyllabus(
+    BuildContext context,
+    Map<String, dynamic> syllabus,
+  ) {
     final List<Widget> result = [];
-    
+
     if (syllabus.containsKey('units')) {
       final units = syllabus['units'] as List;
       for (int i = 0; i < units.length; i++) {
@@ -829,7 +906,10 @@ class CourseDetailsBottomSheet extends StatelessWidget {
               children: [
                 // Unit title
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: Theme.of(context).cardTheme.color,
                     borderRadius: BorderRadius.circular(8),
@@ -848,9 +928,9 @@ class CourseDetailsBottomSheet extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                
+
                 // Topics
-                if (unit.containsKey('topics')) ...[  
+                if (unit.containsKey('topics')) ...[
                   Padding(
                     padding: const EdgeInsets.only(left: 16.0),
                     child: Column(
@@ -858,22 +938,23 @@ class CourseDetailsBottomSheet extends StatelessWidget {
                       children: [
                         Text(
                           'Topics:',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 4),
-                        ...(unit['topics'] as List).map((topic) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4.0),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(Icons.circle, size: 8),
-                              const SizedBox(width: 8),
-                              Expanded(child: Text(topic.toString())),
-                            ],
+                        ...(unit['topics'] as List).map(
+                          (topic) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4.0),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(Icons.circle, size: 8),
+                                const SizedBox(width: 8),
+                                Expanded(child: Text(topic.toString())),
+                              ],
+                            ),
                           ),
-                        )),
+                        ),
                       ],
                     ),
                   ),
@@ -884,7 +965,7 @@ class CourseDetailsBottomSheet extends StatelessWidget {
         );
       }
     }
-    
+
     return result;
   }
 }
@@ -892,12 +973,9 @@ class CourseDetailsBottomSheet extends StatelessWidget {
 class AddEditCourseDialog extends StatefulWidget {
   final Course? course;
   final List<Teacher> teachers;
-  
-  const AddEditCourseDialog({
-    Key? key,
-    this.course,
-    required this.teachers,
-  }) : super(key: key);
+
+  const AddEditCourseDialog({Key? key, this.course, required this.teachers})
+    : super(key: key);
 
   @override
   State<AddEditCourseDialog> createState() => _AddEditCourseDialogState();
@@ -908,29 +986,40 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
   late TextEditingController _nameController;
   late TextEditingController _codeController;
   late TextEditingController _descriptionController;
-  
+
   String _selectedTeacherId = '';
   List<String> _selectedGradeLevels = ['6'];
   List<String> _selectedSections = ['A'];
   String _selectedCourseType = 'Core';
   int _credits = 3;
-  
-  final List<String> _allGradeLevels = ['5', '6', '7', '8', '9', '10', '11', '12'];
+
+  final List<String> _allGradeLevels = [
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+    '10',
+    '11',
+    '12',
+  ];
   final List<String> _allSections = ['A', 'B', 'C', 'D'];
   final List<String> _courseTypes = ['Core', 'Elective', 'Enrichment'];
-  
+
   bool _isLoading = false;
-  
+
   @override
   void initState() {
     super.initState();
-    
+
     // Initialize controllers with course data if editing
     final course = widget.course;
     _nameController = TextEditingController(text: course?.name ?? '');
     _codeController = TextEditingController(text: course?.code ?? '');
-    _descriptionController = TextEditingController(text: course?.description ?? '');
-    
+    _descriptionController = TextEditingController(
+      text: course?.description ?? '',
+    );
+
     if (course != null) {
       _selectedTeacherId = course.teacherId;
       _selectedGradeLevels = List.from(course.gradeLevel);
@@ -942,7 +1031,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
       _selectedTeacherId = widget.teachers.first.id;
     }
   }
-  
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -950,7 +1039,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
     _descriptionController.dispose();
     super.dispose();
   }
-  
+
   void _toggleGradeLevel(String grade) {
     setState(() {
       if (_selectedGradeLevels.contains(grade)) {
@@ -960,7 +1049,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
       }
     });
   }
-  
+
   void _toggleSection(String section) {
     setState(() {
       if (_selectedSections.contains(section)) {
@@ -970,7 +1059,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
       }
     });
   }
-  
+
   Future<void> _saveCourse() async {
     if (_formKey.currentState!.validate()) {
       // Validate that at least one grade level and section is selected
@@ -984,7 +1073,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
         );
         return;
       }
-      
+
       if (_selectedSections.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -995,24 +1084,26 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
         );
         return;
       }
-      
+
       setState(() {
         _isLoading = true;
       });
-      
+
       try {
         final dataService = Provider.of<DataService>(context, listen: false);
-        
+
         // Create default syllabus structure if new course
-        Map<String, dynamic> syllabus = widget.course?.syllabus ?? {
-          'units': [
+        Map<String, dynamic> syllabus =
+            widget.course?.syllabus ??
             {
-              'title': 'Introduction',
-              'topics': ['Overview', 'Key Concepts', 'Learning Objectives']
-            },
-          ]
-        };
-        
+              'units': [
+                {
+                  'title': 'Introduction',
+                  'topics': ['Overview', 'Key Concepts', 'Learning Objectives'],
+                },
+              ],
+            };
+
         final course = Course(
           id: widget.course?.id,
           name: _nameController.text,
@@ -1026,7 +1117,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
           syllabus: syllabus,
           additionalInfo: widget.course?.additionalInfo ?? {},
         );
-        
+
         if (widget.course == null) {
           // Add new course
           await dataService.addCourse(course);
@@ -1034,14 +1125,14 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
           // Update existing course
           await dataService.updateCourse(course);
         }
-        
+
         if (!mounted) return;
         Navigator.pop(context, true); // Pop with success result
       } catch (e) {
         setState(() {
           _isLoading = false;
         });
-        
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: ${e.toString()}'),
@@ -1057,7 +1148,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
   Widget build(BuildContext context) {
     final isEditing = widget.course != null;
     final title = isEditing ? 'Edit Course' : 'Add New Course';
-    
+
     Color accentColor;
     switch (_selectedCourseType) {
       case 'Core':
@@ -1072,7 +1163,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
       default:
         accentColor = AppTheme.info;
     }
-    
+
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
@@ -1097,13 +1188,14 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(context),
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close),
                       splashRadius: 24,
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Basic Course Information
                 Text(
                   'Basic Information',
@@ -1114,10 +1206,11 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                 ),
                 const Divider(),
                 const SizedBox(height: 16),
-                
+
                 // Course Name
                 TextFormField(
                   controller: _nameController,
+                  autofocus: true,
                   decoration: const InputDecoration(
                     labelText: 'Course Name',
                     prefixIcon: Icon(Icons.book_outlined),
@@ -1130,7 +1223,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                   },
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Course Code
                 TextFormField(
                   controller: _codeController,
@@ -1146,7 +1239,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                   },
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Course Description
                 TextFormField(
                   controller: _descriptionController,
@@ -1164,7 +1257,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                   maxLines: 3,
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Course Details
                 Text(
                   'Course Details',
@@ -1175,20 +1268,27 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                 ),
                 const Divider(),
                 const SizedBox(height: 16),
-                
+
                 // Teacher Assignment
                 DropdownButtonFormField<String>(
-                  value: _selectedTeacherId.isEmpty && widget.teachers.isNotEmpty
+                  value:
+                      _selectedTeacherId.isEmpty && widget.teachers.isNotEmpty
                       ? widget.teachers.first.id
                       : _selectedTeacherId,
                   decoration: const InputDecoration(
                     labelText: 'Assigned Teacher',
                     prefixIcon: Icon(Icons.person_outlined),
                   ),
-                  items: widget.teachers.map((teacher) => DropdownMenuItem(
-                    value: teacher.id,
-                    child: Text('${teacher.fullName} (${teacher.position})'),
-                  )).toList(),
+                  items: widget.teachers
+                      .map(
+                        (teacher) => DropdownMenuItem(
+                          value: teacher.id,
+                          child: Text(
+                            '${teacher.fullName} (${teacher.position})',
+                          ),
+                        ),
+                      )
+                      .toList(),
                   onChanged: (value) {
                     if (value != null) {
                       setState(() {
@@ -1204,7 +1304,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                   },
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Course Type and Credits
                 Row(
                   children: [
@@ -1216,10 +1316,14 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                           labelText: 'Course Type',
                           prefixIcon: Icon(Icons.category_outlined),
                         ),
-                        items: _courseTypes.map((type) => DropdownMenuItem(
-                          value: type,
-                          child: Text(type),
-                        )).toList(),
+                        items: _courseTypes
+                            .map(
+                              (type) => DropdownMenuItem(
+                                value: type,
+                                child: Text(type),
+                              ),
+                            )
+                            .toList(),
                         onChanged: (value) {
                           if (value != null) {
                             setState(() {
@@ -1230,7 +1334,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                       ),
                     ),
                     const SizedBox(width: 16),
-                    
+
                     // Credits
                     Expanded(
                       child: DropdownButtonFormField<int>(
@@ -1239,10 +1343,16 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                           labelText: 'Credits',
                           prefixIcon: Icon(Icons.star_outline),
                         ),
-                        items: [1, 2, 3, 4, 5].map((credit) => DropdownMenuItem(
-                          value: credit,
-                          child: Text('$credit ${credit == 1 ? 'Credit' : 'Credits'}'),
-                        )).toList(),
+                        items: [1, 2, 3, 4, 5]
+                            .map(
+                              (credit) => DropdownMenuItem(
+                                value: credit,
+                                child: Text(
+                                  '$credit ${credit == 1 ? 'Credit' : 'Credits'}',
+                                ),
+                              ),
+                            )
+                            .toList(),
                         onChanged: (value) {
                           if (value != null) {
                             setState(() {
@@ -1255,7 +1365,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Grade Levels and Sections
                 Text(
                   'Class Assignment',
@@ -1266,7 +1376,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                 ),
                 const Divider(),
                 const SizedBox(height: 16),
-                
+
                 // Grade Levels
                 Text(
                   'Grade Levels',
@@ -1288,12 +1398,9 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                   }).toList(),
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Sections
-                Text(
-                  'Sections',
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
+                Text('Sections', style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -1310,13 +1417,15 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                   }).toList(),
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Button row
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton(
-                      onPressed: _isLoading ? null : () => Navigator.pop(context),
+                      onPressed: _isLoading
+                          ? null
+                          : () => Navigator.pop(context),
                       child: const Text('Cancel'),
                     ),
                     const SizedBox(width: 16),
@@ -1329,7 +1438,10 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                           ? const SizedBox(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
                             )
                           : Text(isEditing ? 'Update' : 'Add'),
                     ),
