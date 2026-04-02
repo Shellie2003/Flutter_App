@@ -1,0 +1,3 @@
+## 2025-01-24 - Namespaced Hero tags and Screen Reader Context
+**Learning:** For smooth transitions between list cards and detail views in this design system, using namespaced Hero tags (e.g., 'student-image-${student.id}') prevents tag collisions. Additionally, icon-only buttons in BottomSheets (like the Close button) lack essential screen reader context without explicit tooltips. Wrapping Hero children in a transparent Material widget is necessary to prevent text style degradation during flight.
+**Action:** Always namespace Hero tags by entity and ID, and ensure all icon-only interactive elements have descriptive tooltips. Use Material wrappers for any Hero child that contains text or inherits styles.
