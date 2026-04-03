@@ -373,31 +373,37 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                 child: Row(
                   children: [
                     // Teacher image
-                    Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: AppTheme.secondaryColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: teacher.profileImageUrl != null
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Image.network(
-                                teacher.profileImageUrl!,
-                                fit: BoxFit.cover,
-                              ),
-                            )
-                          : Center(
-                              child: Text(
-                                teacher.firstName[0] + teacher.lastName[0],
-                                style: TextStyle(
-                                  color: AppTheme.secondaryColor,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
+                    Hero(
+                      tag: 'teacher-image-${teacher.id}',
+                      child: Material(
+                        color: Colors.transparent,
+                        child: Container(
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            color: AppTheme.secondaryColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: teacher.profileImageUrl != null
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Image.network(
+                                    teacher.profileImageUrl!,
+                                    fit: BoxFit.cover,
+                                  ),
+                                )
+                              : Center(
+                                  child: Text(
+                                    teacher.firstName[0] + teacher.lastName[0],
+                                    style: TextStyle(
+                                      color: AppTheme.secondaryColor,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 16),
                     
@@ -452,6 +458,7 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                     // Action buttons
                     PopupMenuButton<String>(
                       icon: const Icon(Icons.more_vert),
+                      tooltip: 'More options',
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       onSelected: (value) {
                         switch (value) {
@@ -547,6 +554,7 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
               ),
               IconButton(
                 onPressed: () => Navigator.pop(context),
+                tooltip: 'Close',
                 icon: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
@@ -564,31 +572,37 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
           Row(
             children: [
               // Teacher image
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: AppTheme.secondaryColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: teacher.profileImageUrl != null
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: Image.network(
-                          teacher.profileImageUrl!,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    : Center(
-                        child: Text(
-                          teacher.firstName[0] + teacher.lastName[0],
-                          style: TextStyle(
-                            color: AppTheme.secondaryColor,
-                            fontSize: 32,
-                            fontWeight: FontWeight.bold,
+              Hero(
+                tag: 'teacher-image-${teacher.id}',
+                child: Material(
+                  color: Colors.transparent,
+                  child: Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      color: AppTheme.secondaryColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: teacher.profileImageUrl != null
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: Image.network(
+                              teacher.profileImageUrl!,
+                              fit: BoxFit.cover,
+                            ),
+                          )
+                        : Center(
+                            child: Text(
+                              teacher.firstName[0] + teacher.lastName[0],
+                              style: TextStyle(
+                                color: AppTheme.secondaryColor,
+                                fontSize: 32,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
+                  ),
+                ),
               ),
               const SizedBox(width: 16),
               
@@ -955,6 +969,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _firstNameController,
+                        autofocus: true,
                         decoration: const InputDecoration(
                           labelText: 'First Name',
                           prefixIcon: Icon(Icons.person_outline),
