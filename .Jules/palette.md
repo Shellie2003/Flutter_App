@@ -1,0 +1,3 @@
+## 2026-04-10 - Enhancing Navigation Continuity and Form Accessibility
+**Learning:** Hero animations with unique ID-based tags provide significant visual continuity during list-to-detail transitions. When using Hero widgets with text (like student initials), wrapping the child in a Material widget with transparent color prevents style loss and layout shifts during the animation.
+**Action:** Use Hero tags namespaced by entity type (e.g., 'student-image-${student.id}') to avoid tag collisions across different screens, and always provide tooltips for icon-only buttons like PopupMenuButton or close buttons in bottom sheets to ensure screen reader context.
