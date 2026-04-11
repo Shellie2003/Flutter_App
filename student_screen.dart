@@ -379,24 +379,30 @@ class _StudentScreenState extends State<StudentScreen> with SingleTickerProvider
                         color: AppTheme.primaryColor.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: student.profileImageUrl != null
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Image.network(
-                                student.profileImageUrl!,
-                                fit: BoxFit.cover,
-                              ),
-                            )
-                          : Center(
-                              child: Text(
-                                student.firstName[0] + student.lastName[0],
-                                style: TextStyle(
-                                  color: AppTheme.primaryColor,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
+                      child: Hero(
+                        tag: 'student-image-${student.id}',
+                        child: student.profileImageUrl != null
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.network(
+                                  student.profileImageUrl!,
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                            : Material(
+                                color: Colors.transparent,
+                                child: Center(
+                                  child: Text(
+                                    student.firstName[0] + student.lastName[0],
+                                    style: TextStyle(
+                                      color: AppTheme.primaryColor,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+                      ),
                     ),
                     const SizedBox(width: 16),
                     
@@ -428,6 +434,7 @@ class _StudentScreenState extends State<StudentScreen> with SingleTickerProvider
                     // Action buttons
                     PopupMenuButton<String>(
                       icon: const Icon(Icons.more_vert),
+                      tooltip: 'More options',
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       onSelected: (value) {
                         switch (value) {
@@ -523,6 +530,7 @@ class StudentDetailsBottomSheet extends StatelessWidget {
               ),
               IconButton(
                 onPressed: () => Navigator.pop(context),
+                tooltip: 'Close',
                 icon: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
@@ -547,24 +555,30 @@ class StudentDetailsBottomSheet extends StatelessWidget {
                   color: AppTheme.primaryColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: student.profileImageUrl != null
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: Image.network(
-                          student.profileImageUrl!,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    : Center(
-                        child: Text(
-                          student.firstName[0] + student.lastName[0],
-                          style: TextStyle(
-                            color: AppTheme.primaryColor,
-                            fontSize: 32,
-                            fontWeight: FontWeight.bold,
+                child: Hero(
+                  tag: 'student-image-${student.id}',
+                  child: student.profileImageUrl != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.network(
+                            student.profileImageUrl!,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      : Material(
+                          color: Colors.transparent,
+                          child: Center(
+                            child: Text(
+                              student.firstName[0] + student.lastName[0],
+                              style: TextStyle(
+                                color: AppTheme.primaryColor,
+                                fontSize: 32,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                ),
               ),
               const SizedBox(width: 16),
               
@@ -860,6 +874,7 @@ class _AddEditStudentDialogState extends State<AddEditStudentDialog> {
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(context),
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close),
                       splashRadius: 24,
                     ),
@@ -884,6 +899,7 @@ class _AddEditStudentDialogState extends State<AddEditStudentDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _firstNameController,
+                        autofocus: true,
                         decoration: const InputDecoration(
                           labelText: 'First Name',
                           prefixIcon: Icon(Icons.person_outline),
