@@ -427,6 +427,7 @@ class _StudentScreenState extends State<StudentScreen> with SingleTickerProvider
                     
                     // Action buttons
                     PopupMenuButton<String>(
+                      tooltip: 'More options',
                       icon: const Icon(Icons.more_vert),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       onSelected: (value) {
@@ -523,6 +524,7 @@ class StudentDetailsBottomSheet extends StatelessWidget {
               ),
               IconButton(
                 onPressed: () => Navigator.pop(context),
+                tooltip: 'Close',
                 icon: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
@@ -860,6 +862,7 @@ class _AddEditStudentDialogState extends State<AddEditStudentDialog> {
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(context),
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close),
                       splashRadius: 24,
                     ),
@@ -883,6 +886,7 @@ class _AddEditStudentDialogState extends State<AddEditStudentDialog> {
                   children: [
                     Expanded(
                       child: TextFormField(
+                        autofocus: true,
                         controller: _firstNameController,
                         decoration: const InputDecoration(
                           labelText: 'First Name',
