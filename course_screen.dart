@@ -650,6 +650,7 @@ class CourseDetailsBottomSheet extends StatelessWidget {
               ),
               IconButton(
                 onPressed: () => Navigator.pop(context),
+                tooltip: 'Close',
                 icon: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
@@ -1097,6 +1098,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(context),
+                      tooltip: 'Close',
                       icon: const Icon(Icons.close),
                       splashRadius: 24,
                     ),
@@ -1118,6 +1120,8 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                 // Course Name
                 TextFormField(
                   controller: _nameController,
+                  autofocus: true,
+                  textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'Course Name',
                     prefixIcon: Icon(Icons.book_outlined),
@@ -1134,6 +1138,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                 // Course Code
                 TextFormField(
                   controller: _codeController,
+                  textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'Course Code',
                     prefixIcon: Icon(Icons.code),
