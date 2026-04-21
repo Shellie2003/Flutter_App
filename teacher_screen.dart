@@ -451,6 +451,7 @@ class _TeacherScreenState extends State<TeacherScreen> with SingleTickerProvider
                     
                     // Action buttons
                     PopupMenuButton<String>(
+                      tooltip: 'More options',
                       icon: const Icon(Icons.more_vert),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       onSelected: (value) {
@@ -546,6 +547,7 @@ class TeacherDetailsBottomSheet extends StatelessWidget {
                 ),
               ),
               IconButton(
+                tooltip: 'Close',
                 onPressed: () => Navigator.pop(context),
                 icon: Container(
                   padding: const EdgeInsets.all(4),
@@ -930,6 +932,7 @@ class _AddEditTeacherDialogState extends State<AddEditTeacherDialog> {
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Close',
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(Icons.close),
                       splashRadius: 24,

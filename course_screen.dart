@@ -649,6 +649,7 @@ class CourseDetailsBottomSheet extends StatelessWidget {
                 ),
               ),
               IconButton(
+                tooltip: 'Close',
                 onPressed: () => Navigator.pop(context),
                 icon: Container(
                   padding: const EdgeInsets.all(4),
@@ -1096,6 +1097,7 @@ class _AddEditCourseDialogState extends State<AddEditCourseDialog> {
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Close',
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(Icons.close),
                       splashRadius: 24,
